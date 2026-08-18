@@ -67,3 +67,4 @@ Branch: `main` / `(root)` → **Save**. Chờ 1–2 phút.
   **Hãy bấm Xuất dữ liệu để lưu file JSON dự phòng sau mỗi lần nhập nhiều.**
 - Mở bằng `file://` một số trình duyệt chặn `localStorage`. Nếu gặp lỗi, hãy chạy qua
   một máy chủ tĩnh hoặc đưa lên Netlify.
+"# TKB" 
