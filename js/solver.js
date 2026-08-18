@@ -66,6 +66,7 @@ function solveTimetable(options) {
   /* --- Trạng thái làm việc --- */
   let grid, locked, tCount, teacherCost, cdCost, totalCost;
   let best = null, bestCost = Infinity;
+  let stuckOnPinned = false;   // bế tắc vì vi phạm nằm ở ô ghim cố định
 
   for (let r = 0; r < maxRestart; r++) {
     init();
@@ -73,7 +74,7 @@ function solveTimetable(options) {
 
     for (let it = 0; it < maxIter && cost > 0; it++) {
       const spot = pickConflictSpot();
-      if (!spot) break;
+      if (!spot) { if (cost > 0) stuckOnPinned = true; break; }
       cost += improveAt(spot.ci, spot.d, spot.p);
     }
 
@@ -94,13 +95,19 @@ function solveTimetable(options) {
   });
   saveDB();
 
-  return {
-    ok: bestCost === 0,
-    cost: bestCost,
-    message: bestCost === 0
-      ? 'Xếp thành công, không còn vi phạm nào.'
-      : 'Đã xếp xong nhưng còn ' + bestCost + ' điểm vi phạm. Xem trang Kết quả để biết ô nào đang trùng.'
-  };
+  let msg;
+  if (bestCost === 0) {
+    msg = 'Xếp thành công, không còn vi phạm nào.';
+  } else if (stuckOnPinned) {
+    msg = 'Còn ' + bestCost + ' điểm vi phạm nằm ở các ô GHIM CỐ ĐỊNH nên thuật toán không thể ' +
+          'tự sửa. Hãy xem lại cột "Ghim cố định" ở Bước 2 và phân công ở Bước 7 ' +
+          '(thường do nhiều lớp bị ghim cùng một ô mà lại chung một giáo viên).';
+  } else {
+    msg = 'Đã xếp xong nhưng còn ' + bestCost + ' điểm vi phạm. ' +
+          'Thử bấm xếp lại vài lần, hoặc nới lỏng ràng buộc ở Bước 2.';
+  }
+
+  return { ok: bestCost === 0, cost: bestCost, stuckOnPinned: stuckOnPinned, message: msg };
 
   /* ================= Các hàm bên trong ================= */
 
@@ -311,6 +318,27 @@ function checkData() {
     const free = capacityPerClass() - (t.busy || []).length;
     if (n > free) errs.push('Giáo viên ' + t.name + ' phải dạy ' + n + ' tiết nhưng chỉ rảnh ' + free + ' tiết.');
   });
+
+  /* Môn ghim cố định: mọi lớp dồn vào cùng một ô, nên mỗi lớp phải một giáo viên khác nhau */
+  const pinUse = {};
+  DB.subjects.forEach(s => {
+    const pin = parsePin(s.pin, DB.meta.days, DB.meta.periods);
+    if (!pin) return;
+    DB.assigns.forEach(a => {
+      if (a.subjectId !== s.id || !a.teacherId || !a.classId) return;
+      const k = pin.d + '-' + pin.p + '|' + a.teacherId;
+      (pinUse[k] = pinUse[k] || []).push({ subject: s.name, teacher: a.teacherId, cls: className(a.classId) });
+    });
+  });
+  for (const k in pinUse) {
+    const g = pinUse[k];
+    if (g.length > 1) {
+      errs.push('Môn "' + g[0].subject + '" ghim cố định nên tất cả các lớp học cùng lúc, ' +
+        'nhưng giáo viên ' + teacherName(g[0].teacher) + ' lại được phân công ' + g.length +
+        ' lớp (' + g.map(x => x.cls).join(', ') + '). ' +
+        'Hãy để mỗi lớp một giáo viên riêng (thường là GVCN), hoặc bỏ ghim cố định.');
+    }
+  }
 
   return { errs: errs, warns: warns };
 }
