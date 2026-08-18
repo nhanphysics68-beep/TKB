@@ -1,0 +1,5 @@
+# Chuẩn hóa kiểu xuống dòng, tránh cảnh báo LF/CRLF trên Windows
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary

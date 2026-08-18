@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xếp Thời Khóa Biểu</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">📅 XẾP THỜI KHÓA BIỂU</div>
+  <div class="topbar-actions">
+    <button class="btn btn-ghost" id="btnExport">⭳ Xuất dữ liệu</button>
+    <button class="btn btn-ghost" id="btnImport">⭱ Nhập dữ liệu</button>
+    <input type="file" id="fileImport" accept=".json" hidden>
+    <button class="btn btn-danger-ghost" id="btnReset">Xóa hết</button>
+  </div>
+</header>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <nav class="steps" id="stepNav"></nav>
+    <div class="side-box">
+      <button class="btn btn-block btn-info" id="btnCheck">Kiểm tra dữ liệu</button>
+      <div class="check-note" id="checkNote">Chưa kiểm tra lần nào</div>
+    </div>
+    <button class="btn btn-block btn-primary" id="btnSolve">⚙ Xếp thời khóa biểu</button>
+    <button class="btn btn-block btn-dark" id="btnResult">👁 Xem kết quả</button>
+  </aside>
+
+  <main class="content" id="content"></main>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/steps.js"></script>
+<script src="js/solver.js"></script>
+<script src="js/result.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
